@@ -18,13 +18,22 @@ const connectDB = async () => {
     if (!uri) {
       throw new Error('MONGO_URI is not defined. Did you create a .env file?');
     }
-    cached.promise = mongoose.connect(uri).then((m) => {
-      console.log(`MongoDB connected: ${m.connection.host}`);
-      return m;
-    });
+    cached.promise = mongoose
+      .connect(uri, { serverSelectionTimeoutMS: 8000 })
+      .then((m) => {
+        console.log(`MongoDB connected: ${m.connection.host}`);
+        return m;
+      });
   }
 
-  cached.conn = await cached.promise;
+  try {
+    cached.conn = await cached.promise;
+  } catch (err) {
+    // Don't cache a failed attempt, otherwise every later request reuses the
+    // rejected promise and never retries.
+    cached.promise = null;
+    throw err;
+  }
   return cached.conn;
 };
 

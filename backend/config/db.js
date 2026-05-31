@@ -1,24 +1,31 @@
 import mongoose from 'mongoose';
 
 /**
- * Open a connection to MongoDB using Mongoose.
- * The connection string is read from the MONGO_URI environment variable.
- * The process exits if the database cannot be reached, because the API
- * is useless without it.
+ * Cache the connection across invocations. In a serverless environment the
+ * module can be reused between requests, so we reuse an existing connection
+ * instead of opening a new one every time (which would exhaust the pool).
  */
+let cached = globalThis._mongoose;
+if (!cached) {
+  cached = globalThis._mongoose = { conn: null, promise: null };
+}
+
 const connectDB = async () => {
-  try {
+  if (cached.conn) return cached.conn;
+
+  if (!cached.promise) {
     const uri = process.env.MONGO_URI;
     if (!uri) {
       throw new Error('MONGO_URI is not defined. Did you create a .env file?');
     }
-
-    const conn = await mongoose.connect(uri);
-    console.log(`MongoDB connected: ${conn.connection.host}`);
-  } catch (error) {
-    console.error(`MongoDB connection error: ${error.message}`);
-    process.exit(1);
+    cached.promise = mongoose.connect(uri).then((m) => {
+      console.log(`MongoDB connected: ${m.connection.host}`);
+      return m;
+    });
   }
+
+  cached.conn = await cached.promise;
+  return cached.conn;
 };
 
 export default connectDB;

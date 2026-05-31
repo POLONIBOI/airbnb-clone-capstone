@@ -1,6 +1,8 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -15,6 +17,28 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
+
+// Behind Vercel's proxy; trust it so the client IP (used by rate limiting) is
+// read from the X-Forwarded-For header correctly.
+app.set('trust proxy', 1);
+
+// --- Security middleware --------------------------------------------------
+// Sensible security headers. Allow the API responses to be read cross-origin
+// since the frontends live on a different domain.
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
+
+// Basic rate limiting to protect against abuse / brute-force attempts.
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 300, // requests per window per IP
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Too many requests, please try again later.' },
+});
 
 // --- Global middleware ---------------------------------------------------
 const allowedOrigins = (process.env.CLIENT_ORIGINS || '')
@@ -56,6 +80,7 @@ app.use(async (req, res, next) => {
 });
 
 // --- Data routes ---------------------------------------------------------
+app.use('/api', apiLimiter);
 app.use('/api/users', userRoutes);
 app.use('/api/accommodations', accommodationRoutes);
 app.use('/api/reservations', reservationRoutes);

@@ -37,6 +37,23 @@ npm run dev               # start with auto-reload (or: npm start)
 
 The server runs on `http://localhost:5000` by default.
 
+### Running the tests
+
+```bash
+npm test
+```
+
+The suite (in `tests/`) boots the Express app against an in-memory MongoDB and
+exercises every endpoint — auth, accommodation CRUD, reservation pricing and
+error cases — so no running database is required.
+
+### Security
+
+- Passwords hashed with bcrypt; auth via JWT.
+- `helmet` sets secure HTTP headers.
+- `express-rate-limit` throttles the API (300 requests / 15 min per IP).
+- Secrets are kept in environment variables (`.env`).
+
 ### Seeded logins
 
 | Role  | Username | Password    |
@@ -46,6 +63,9 @@ The server runs on `http://localhost:5000` by default.
 | admin | admin    | admin123    |
 
 ## API reference
+
+Full endpoint documentation with request/response examples is in
+[`docs/API.md`](docs/API.md). Quick summary below.
 
 Auth: send `Authorization: Bearer <token>` for protected routes.
 

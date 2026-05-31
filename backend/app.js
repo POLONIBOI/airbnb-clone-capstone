@@ -38,7 +38,14 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Open (or reuse) the database connection before handling any API request.
+// Lightweight routes that must respond even if the database is unreachable.
+app.get('/', (req, res) => res.json({ message: 'Airbnb clone API is running' }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
+
+// Serve uploaded images statically (local development).
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Open (or reuse) the database connection before handling data requests.
 app.use(async (req, res, next) => {
   try {
     await connectDB();
@@ -48,13 +55,7 @@ app.use(async (req, res, next) => {
   }
 });
 
-// Serve uploaded images statically (local development).
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-// --- Routes --------------------------------------------------------------
-app.get('/', (req, res) => res.json({ message: 'Airbnb clone API is running' }));
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
-
+// --- Data routes ---------------------------------------------------------
 app.use('/api/users', userRoutes);
 app.use('/api/accommodations', accommodationRoutes);
 app.use('/api/reservations', reservationRoutes);

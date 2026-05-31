@@ -21,7 +21,7 @@ export default function Login() {
 
   const validate = () => {
     const next = {};
-    if (!username.trim()) next.username = 'Username is required';
+    if (!username.trim()) next.username = 'Email or username is required';
     if (!password) next.password = 'Password is required';
     else if (password.length < 4) next.password = 'Password must be at least 4 characters';
     setErrors(next);
@@ -59,7 +59,7 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">Email or username</label>
             <input
               id="username"
               name="username"
@@ -68,7 +68,7 @@ export default function Login() {
                 setUsername(e.target.value);
                 setErrors((p) => ({ ...p, username: undefined }));
               }}
-              placeholder="admin"
+              placeholder="admin@example.com"
               autoComplete="username"
             />
             {errors.username && <span className="field-error">{errors.username}</span>}

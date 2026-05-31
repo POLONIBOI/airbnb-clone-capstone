@@ -14,6 +14,13 @@ const userSchema = new mongoose.Schema(
       trim: true,
       unique: true,
     },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true, // allow users without an email while keeping uniqueness
+    },
     password: {
       type: String,
       required: [true, 'Password is required'],

@@ -33,9 +33,9 @@ const beachImages = [
 ];
 
 const users = [
-  { username: 'John Doe', password: 'password123', role: 'user' },
-  { username: 'Jane Doe', password: 'password321', role: 'host' },
-  { username: 'admin', password: 'admin123', role: 'admin' },
+  { username: 'John Doe', email: 'john@example.com', password: 'password123', role: 'user' },
+  { username: 'Jane Doe', email: 'jane@example.com', password: 'password321', role: 'host' },
+  { username: 'admin', email: 'admin@example.com', password: 'admin123', role: 'admin' },
 ];
 
 const baseRatings = {

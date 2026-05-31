@@ -14,7 +14,7 @@ const generateToken = (id) =>
  */
 export const registerUser = async (req, res, next) => {
   try {
-    const { username, password, role } = req.body;
+    const { username, email, password, role } = req.body;
 
     if (!username || !password) {
       res.status(400);
@@ -27,11 +27,12 @@ export const registerUser = async (req, res, next) => {
       throw new Error('That username is already in use');
     }
 
-    const user = await User.create({ username, password, role });
+    const user = await User.create({ username, email, password, role });
 
     res.status(201).json({
       _id: user._id,
       username: user.username,
+      email: user.email,
       role: user.role,
       token: generateToken(user._id),
     });
@@ -47,22 +48,28 @@ export const registerUser = async (req, res, next) => {
  */
 export const loginUser = async (req, res, next) => {
   try {
-    const { username, password } = req.body;
+    // Accept either a username or an email in the "username" field, plus an
+    // optional explicit "email" field, so the login form can use either.
+    const { username, email, password } = req.body;
+    const identifier = (username || email || '').trim();
 
-    if (!username || !password) {
+    if (!identifier || !password) {
       res.status(400);
-      throw new Error('Username and password are required');
+      throw new Error('Username/email and password are required');
     }
 
-    const user = await User.findOne({ username });
+    const user = await User.findOne({
+      $or: [{ username: identifier }, { email: identifier.toLowerCase() }],
+    });
     if (!user || !(await user.matchPassword(password))) {
       res.status(401);
-      throw new Error('Invalid username or password');
+      throw new Error('Invalid credentials');
     }
 
     res.json({
       _id: user._id,
       username: user.username,
+      email: user.email,
       role: user.role,
       token: generateToken(user._id),
     });
